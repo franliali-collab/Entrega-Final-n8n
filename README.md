@@ -11,13 +11,25 @@ negativo genera una respuesta sugerida para el community manager y envía una al
 
 ---
 
+## Estructura del entregable
+
+```
+entrega.zip
+├── workflow.json              ← Workflow exportado desde n8n
+├── documentacion_tecnica.pdf  ← Descripción, diagramas y doc técnica completa
+├── prompts.txt                ← Prompts de cada nodo LLM
+├── evidencias/                ← Capturas de las pruebas ejecutadas
+└── README.md                  ← Este archivo
+```
+
 ---
 
 ## Requisitos
 
-- n8n 
+- n8n (versión cloud o self-hosted)
 - Cuenta Google con acceso a Google Sheets y Gmail
-- API Key de Google Gemini 
+- API Key de Google Gemini (obtener en https://aistudio.google.com)
+
 ---
 
 ## Cómo importar y ejecutar el workflow
@@ -96,6 +108,7 @@ Agregar estas filas al Google Sheets para reproducir las 3 pruebas de la rúbric
 
 ## Flujo resumido
 
+```
 Google Sheets (nueva fila)
   └─→ Filtrar si Status vacío
         └─→ Gemini LLM #1: clasificar sentimiento

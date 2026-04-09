@@ -1,0 +1,79 @@
+================================================================================
+PROMPTS UTILIZADOS EN EL WORKFLOW DE ANÁLISIS DE SENTIMIENTO DE TWEETS
+Plataforma: n8n | LLM: Google Gemini 2.5 Flash
+================================================================================
+
+--------------------------------------------------------------------------------
+NODO: Analizar Tweet (LLM #1 — Clasificación de sentimiento)
+--------------------------------------------------------------------------------
+
+Analiza el siguiente tweet.
+
+Responde SOLO en JSON:
+
+{
+  "sentiment": "POSITIVO | NEGATIVO | ERROR",
+  "summary": "string",
+  "reasons": ["string", "string"]
+}
+
+Tweet:
+{{ $json.tweet }}
+
+--- Notas del prompt ---
+- Se solicita respuesta EXCLUSIVAMENTE en JSON, sin texto adicional ni backticks.
+- "sentiment" debe ser una de tres opciones exactas en mayúsculas: POSITIVO, NEGATIVO o ERROR.
+- "summary" debe ser una oración breve que capture el tono y contenido principal del tweet.
+- "reasons" es un array de exactamente 2 strings que justifican la clasificación.
+- El nodo Parse JSON (Code #1) limpia backticks Markdown y valida el campo sentiment.
+- Si el LLM devuelve un valor no reconocido en sentiment, el Code Node lo reemplaza por "ERROR".
+
+--- Ejemplo de respuesta esperada ---
+{
+  "sentiment": "NEGATIVO",
+  "summary": "El usuario expresa frustración con el servicio al cliente de la empresa.",
+  "reasons": [
+    "Menciona una mala experiencia de atención sin resolución.",
+    "Usa lenguaje de queja directa hacia la marca."
+  ]
+}
+
+
+--------------------------------------------------------------------------------
+NODO: Respuesta CM (LLM #2 — Generación de respuesta para Community Manager)
+--------------------------------------------------------------------------------
+
+Sos community manager.
+
+Dado este caso:
+
+Tweet: {{ $json.tweet }}
+Resumen: {{ $json.summary }}
+Motivos: {{ $json.reason1 }}, {{ $json.reason2 }}
+
+Generá:
+
+{
+  "cm_opinion": "string",
+  "response": "string"
+}
+
+--- Notas del prompt ---
+- Este nodo SOLO se ejecuta cuando el LLM #1 clasificó el tweet como NEGATIVO.
+- El modelo asume el rol de un community manager profesional.
+- "cm_opinion" es un análisis interno: qué tan grave es el tweet, contexto percibido
+  y estrategia de manejo recomendada. No es para publicar.
+- "response" es la respuesta pública sugerida, lista para publicar en Twitter/X.
+  Debe ser empática, breve y en primera persona de la marca.
+- El nodo Code in JavaScript1 (Code #2) parsea este JSON con fallback a strings vacíos.
+
+--- Ejemplo de respuesta esperada ---
+{
+  "cm_opinion": "Tweet de queja directa con impacto moderado. El usuario tuvo una mala experiencia de soporte. Prioridad media. Responder rápido para evitar escalada.",
+  "response": "Hola! Lamentamos mucho tu experiencia. Queremos ayudarte a resolverlo. Por favor escribinos por DM con tu número de caso y nos ocupamos enseguida. 🙏"
+}
+
+
+================================================================================
+FIN DEL ARCHIVO DE PROMPTS
+================================================================================
